@@ -1,0 +1,13 @@
+# Dependensi Node.js
+node_modules/
+
+# File rahasia environment variable (jangan pernah diunggah ke Git)
+.env
+.env.local
+.env.*.local
+
+# Log dan file sistem
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
