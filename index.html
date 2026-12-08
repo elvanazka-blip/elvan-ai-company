@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>ELVAN AI COMPANY — Pusat Kendali Multi-Agent AI</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#040711',
+            navy: '#091124',
+            panel: '#0D1730',
+            electric: '#2563EB',
+            cyanpulse: '#38BDF8',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #040711;
+      color: #E2E8F0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .bg-grid-futuristic {
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.16), transparent 38%),
+        radial-gradient(circle at 85% 85%, rgba(14, 165, 233, 0.12), transparent 40%),
+        linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(13, 23, 48, 0.9), rgba(7, 12, 26, 0.94));
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(148, 163, 184, 0.08);
+      backdrop-filter: blur(12px);
+    }
+    .glass-card-hover:hover {
+      border-color: rgba(56, 189, 248, 0.42);
+      box-shadow: 0 14px 34px -10px rgba(37, 99, 235, 0.25), inset 0 1px 0 rgba(56, 189, 248, 0.16);
+    }
+    .nav-active {
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.28), rgba(14, 165, 233, 0.1));
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #F8FAFC;
+    }
+    .pulse-dot {
+      box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.6);
+      animation: pulseGlow 2.2s infinite;
+    }
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #040711; }
+    ::-webkit-scrollbar-thumb { background: #1E3A8A; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2563EB; }
+  </style>
+</head>
+<body class="bg-grid-futuristic min-h-screen flex flex-col lg:flex-row text-slate-200 antialiased">
+
+  <!-- Mobile Top Header (Android-friendly) -->
+  <header class="lg:hidden sticky top-0 z-40 bg-obsidian/95 backdrop-blur-md border-b border-blue-500/20 px-4 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="mobileMenuBtn" type="button" aria-label="Buka Menu Utama" class="p-2 rounded-xl bg-navy border border-blue-500/30 text-sky-400 active:scale-95 transition">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 shrink-0 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-400 p-[1px] shadow-md shadow-blue-500/25">
+          <div class="w-full h-full bg-obsidian rounded-[7px] flex items-center justify-center">
+            <svg viewBox="0 0 32 32" class="w-5 h-5" fill="none" aria-hidden="true">
+              <path d="M16 3L27 9.5V22.5L16 29L5 22.5V9.5L16 3Z" stroke="#38BDF8" stroke-width="2" />
+              <path d="M11 12H21M11 16H19M11 20H21" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+        <div class="truncate">
+          <p class="text-xs font-extrabold tracking-wider text-white truncate">ELVAN AI COMPANY</p>
+          <p class="text-[10px] text-sky-400/90 font-medium truncate">Prototipe UI • Data Contoh</p>
+        </div>
+      </div>
+    </div>
+    <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/30">
+      <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+      DEMO UI
+    </span>
+  </header>
+
+  <!-- Mobile Slide-Over Drawer -->
+  <div id="mobileDrawerOverlay" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden lg:hidden" aria-hidden="true"></div>
+  <aside id="mobileDrawer" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-navy border-r border-blue-500/25 transform -translate-x-full transition-transform duration-200 ease-out flex flex-col lg:hidden">
+    <div class="p-4 border-b border-blue-500/20 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-400 p-[1px]">
+          <div class="w-full h-full bg-obsidian rounded-[11px] flex items-center justify-center">
+            <svg viewBox="0 0 32 32" class="w-5 h-5" fill="none" aria-hidden="true">
+              <path d="M16 3L27 9.5V22.5L16 29L5 22.5V9.5L16 3Z" stroke="#38BDF8" stroke-width="2" />
+              <path d="M11 12H21M11 16H19M11 20H21" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h2 class="text-sm font-extrabold tracking-wide text-white">ELVAN AI COMPANY</h2>
+          <p class="text-[11px] text-sky-400">Pusat Kendali Multi-Agent</p>
+        </div>
+      </div>
+      <button id="closeDrawerBtn" type="button" aria-label="Tutup Menu" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <nav id="mobileNavList" class="flex-1 overflow-y-auto p-3 space-y-1"></nav>
+    <div class="p-3 border-t border-blue-500/20 text-[11px] text-slate-400">
+      <div class="p-2.5 rounded-xl bg-obsidian/70 border border-blue-500/15">
+        <p class="font-semibold text-sky-300">Tahap 1: Antarmuka</p>
+        <p class="mt-0.5 leading-relaxed">Belum terhubung API AI berbayar. Semua metrik berlabel data contoh.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Desktop Sidebar -->
+  <aside class="hidden lg:flex lg:w-72 lg:shrink-0 lg:flex-col lg:sticky lg:top-0 lg:h-screen bg-navy/90 backdrop-blur-xl border-r border-blue-500/20">
+    <div class="p-5 border-b border-blue-500/20">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-blue-500 via-blue-600 to-cyan-400 p-[1.5px] shadow-lg shadow-blue-600/30">
+          <div class="w-full h-full bg-obsidian rounded-[10px] flex items-center justify-center">
+            <svg viewBox="0 0 32 32" class="w-6 h-6" fill="none" aria-hidden="true">
+              <path d="M16 3L27 9.5V22.5L16 29L5 22.5V9.5L16 3Z" stroke="#38BDF8" stroke-width="2" />
+              <path d="M11 12H21M11 16H19M11 20H21" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-extrabold tracking-wider text-white truncate">ELVAN AI COMPANY</h1>
+          <p class="text-xs text-sky-400 font-medium truncate">Multi-Agent Command Center</p>
+        </div>
+      </div>
+      <div class="mt-3 flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-400/25 text-[11px] text-amber-300">
+        <span class="font-semibold">Tahap 1 • Prototipe UI</span>
+        <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-[10px] font-bold">DEMO</span>
+      </div>
+    </div>
+
+    <nav id="desktopNavList" class="flex-1 overflow-y-auto p-3.5 space-y-1.5" aria-label="Menu Utama"></nav>
+
+    <div class="p-4 border-t border-blue-500/20">
+      <div class="rounded-xl bg-obsidian/80 border border-blue-500/20 p-3 text-xs">
+        <div class="flex items-center gap-2 text-sky-300 font-semibold">
+          <i data-lucide="shield-alert" class="w-4 h-4 shrink-0 text-amber-400"></i>
+          <span>Transparansi Sistem</span>
+        </div>
+        <p class="mt-1.5 text-[11px] text-slate-400 leading-relaxed">
+          Tidak ada integrasi API berbayar. Seluruh aktivitas dan angka adalah <span class="text-amber-300 font-medium">data contoh</span> untuk uji tampilan.
+        </p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 min-w-0 pb-24 lg:pb-10">
+    <div id="appContainer" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
+      <!-- Dynamic view rendered here -->
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar (Quick Access on Android) -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-obsidian/95 backdrop-blur-lg border-t border-blue-500/25 px-2 py-1.5 flex items-center justify-around">
+    <button type="button" data-quick-nav="dashboard" class="quick-nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-medium text-slate-400">
+      <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+      <span>Dashboard</span>
+    </button>
+    <button type="button" data-quick-nav="director" class="quick-nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-medium text-slate-400">
+      <i data-lucide="crown" class="w-5 h-5"></i>
+      <span>Director</span>
+    </button>
+    <button type="button" data-quick-nav="riwayat" class="quick-nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-medium text-slate-400">
+      <i data-lucide="history" class="w-5 h-5"></i>
+      <span>Riwayat</span>
+    </button>
+    <button type="button" data-quick-nav="pengaturan" class="quick-nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-medium text-slate-400">
+      <i data-lucide="settings" class="w-5 h-5"></i>
+      <span>Pengaturan</span>
+    </button>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed top-16 lg:top-5 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none space-y-2"></div>
+
+  <!-- Job Detail Modal -->
+  <div id="jobModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-lg rounded-2xl p-5 sm:p-6 space-y-4 border border-blue-400/30">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30">DATA CONTOH</span>
+          <h3 id="modalJobTitle" class="mt-2 text-lg font-bold text-white">Detail Pekerjaan</h3>
+        </div>
+        <button id="closeJobModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modalJobBody" class="space-y-3 text-sm text-slate-300"></div>
+      <div class="pt-2 flex flex-wrap items-center justify-end gap-2 border-t border-blue-500/20">
+        <button id="modalCycleStatusBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
+          Ubah Status (Simulasi UI)
+        </button>
+        <button id="modalCloseFooterBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // ELVAN AI COMPANY — State & Data Contoh (Tahap 1: UI Only)
+    // =========================================================
+
+    const MENU_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard', badge: null },
+      { id: 'director', label: 'AI Director', icon: 'crown', badge: 'Direktur' },
+      { id: 'researcher', label: 'AI Researcher', icon: 'search-code', badge: 'Riset' },
+      { id: 'business', label: 'AI Business', icon: 'briefcase', badge: 'Bisnis' },
+      { id: 'creator', label: 'AI Creator', icon: 'sparkles', badge: 'Konten' },
+      { id: 'analyst', label: 'AI Analyst', icon: 'bar-chart-3', badge: 'Data' },
+      { id: 'riwayat', label: 'Riwayat Pekerjaan', icon: 'history', badge: null },
+      { id: 'pengaturan', label: 'Pengaturan', icon: 'settings', badge: null },
+    ];
+
+    const INITIAL_AGENTS = [
+      {
+        id: 'director',
+        name: 'AI Director',
+        role: 'Direktur Orkestrasi',
+        functionDesc: 'Direktur yang mengatur, memprioritaskan, dan membagikan pekerjaan kepada seluruh agen AI.',
+        status: 'Aktif (Endpoint /api/director)',
+        statusTone: 'blue',
+        icon: 'crown',
+        sampleCount: 6,
+        capabilities: [
+          'Menerima perintah utama dari pemilik perusahaan',
+          'Memecah instruksi menjadi tugas spesifik per agen',
+          'Memantau progres dan antrean pekerjaan (simulasi UI)',
+        ],
+      },
+      {
+        id: 'researcher',
+        name: 'AI Researcher',
+        role: 'Spesialis Riset & Informasi',
+        functionDesc: 'Agen yang melakukan riset topik, tren terbaru, dan mencari informasi terverifikasi.',
+        status: 'Aktif (Demo)',
+        statusTone: 'cyan',
+        icon: 'search-code',
+        sampleCount: 5,
+        capabilities: [
+          'Mengumpulkan referensi tren industri dan topik populer',
+          'Merangkum temuan riset menjadi poin ringkas',
+          'Menyediakan bahan fakta untuk AI Creator dan AI Business',
+        ],
+      },
+      {
+        id: 'business',
+        name: 'AI Business',
+        role: 'Analis Peluang Bisnis',
+        functionDesc: 'Agen yang menganalisis peluang bisnis, strategi pertumbuhan, dan potensi monetisasi.',
+        status: 'Siaga (Demo)',
+        statusTone: 'blue',
+        icon: 'briefcase',
+        sampleCount: 4,
+        capabilities: [
+          'Memetakan peluang pasar dan segmen audiens potensial',
+          'Menyusun skema penawaran dan model nilai',
+          'Mengevaluasi risiko dan prioritas inisiatif bisnis',
+        ],
+      },
+      {
+        id: 'creator',
+        name: 'AI Creator',
+        role: 'Kreator Konten & Pemasaran',
+        functionDesc: 'Agen yang membuat konsep konten, naskah, hook, dan materi pemasaran digital.',
+        status: 'Aktif (Demo)',
+        statusTone: 'cyan',
+        icon: 'sparkles',
+        sampleCount: 6,
+        capabilities: [
+          'Merancang ide konten video pendek, artikel, dan kampanye',
+          'Menulis naskah pembuka (hook) dan alur cerita menarik',
+          'Menyesuaikan gaya bahasa sesuai target audiens',
+        ],
+      },
+      {
+        id: 'analyst',
+        name: 'AI Analyst',
+        role: 'Analis Data & Pelaporan',
+        functionDesc: 'Agen yang menganalisis data performa dan menyusun laporan evaluasi terstruktur.',
+        status: 'Menunggu Tugas (Demo)',
+        statusTone: 'slate',
+        icon: 'bar-chart-3',
+        sampleCount: 3,
+        capabilities: [
+          'Membaca metrik keterlibatan dan pertumbuhan akun',
+          'Mengidentifikasi pola performa terbaik dan kendala',
+          'Menyusun ringkasan laporan berkala untuk AI Director',
+        ],
+      },
+    ];
+
+    const INITIAL_JOBS = [
+      {
+        id: 'JOB-001',
+        title: 'Pemetaan tren konten AI vertikal bulan ini',
+        agentId: 'researcher',
+        agentName: 'AI Researcher',
+        priority: 'Tinggi',
+        status: 'Selesai (Contoh)',
+        timestamp: 'Hari ini, 09:15',
+        note: 'Data contoh untuk demonstrasi alur kerja riset tren.',
+      },
+      {
+        id: 'JOB-002',
+        title: 'Penyusunan 5 konsep naskah promosi produk digital',
+        agentId: 'creator',
+        agentName: 'AI Creator',
+        priority: 'Tinggi',
+        status: 'Berjalan (Contoh)',
+        timestamp: 'Hari ini, 10:05',
+        note: 'Data contoh tugas pembuatan materi pemasaran.',
+      },
+      {
+        id: 'JOB-003',
+        title: 'Analisis peluang kolaborasi brand teknologi lokal',
+        agentId: 'business',
+        agentName: 'AI Business',
+        priority: 'Sedang',
+        status: 'Berjalan (Contoh)',
+        timestamp: 'Hari ini, 11:20',
+        note: 'Data contoh evaluasi peluang kemitraan.',
+      },
+      {
+        id: 'JOB-004',
+        title: 'Distribusi prioritas tugas mingguan ke 4 divisi agen',
+        agentId: 'director',
+        agentName: 'AI Director',
+        priority: 'Tinggi',
+        status: 'Selesai (Contoh)',
+        timestamp: 'Kemarin, 16:40',
+        note: 'Data contoh koordinasi internal antar-agen.',
+      },
+      {
+        id: 'JOB-005',
+        title: 'Rekap metrik jangkauan dan retensi audiens mingguan',
+        agentId: 'analyst',
+        agentName: 'AI Analyst',
+        priority: 'Sedang',
+        status: 'Antrean (Contoh)',
+        timestamp: 'Kemarin, 14:10',
+        note: 'Data contoh persiapan laporan evaluasi.',
+      },
+      {
+        id: 'JOB-006',
+        title: 'Riset kata kunci dan pertanyaan audiens paling sering muncul',
+        agentId: 'researcher',
+        agentName: 'AI Researcher',
+        priority: 'Rendah',
+        status: 'Selesai (Contoh)',
+        timestamp: '2 hari lalu',
+        note: 'Data contoh eksplorasi topik konten.',
+      },
+    ];
+
+    const INITIAL_ACTIVITIES = [
+      {
+        id: 'ACT-1',
+        agentId: 'director',
+        agentName: 'AI Director',
+        text: 'Membagikan jadwal tugas mingguan ke AI Researcher dan AI Creator (Data Contoh).',
+        time: '10 menit lalu',
+        status: 'Selesai (Contoh)',
+      },
+      {
+        id: 'ACT-2',
+        agentId: 'researcher',
+        agentName: 'AI Researcher',
+        text: 'Menyelesaikan rangkuman 8 topik tren digital terbaru (Data Contoh).',
+        time: '32 menit lalu',
+        status: 'Selesai (Contoh)',
+      },
+      {
+        id: 'ACT-3',
+        agentId: 'creator',
+        agentName: 'AI Creator',
+        text: 'Menyusun draf konsep materi pemasaran kuartal ini (Data Contoh).',
+        time: '1 jam lalu',
+        status: 'Berjalan (Contoh)',
+      },
+      {
+        id: 'ACT-4',
+        agentId: 'business',
+        agentName: 'AI Business',
+        text: 'Menandai 3 peluang ekspansi layanan potensial untuk ditinjau (Data Contoh).',
+        time: '3 jam lalu',
+        status: 'Berjalan (Contoh)',
+      },
+      {
+        id: 'ACT-5',
+        agentId: 'analyst',
+        agentName: 'AI Analyst',
+        text: 'Menunggu input data terbaru untuk menyusun laporan performa (Data Contoh).',
+        time: '5 jam lalu',
+        status: 'Antrean (Contoh)',
+      },
+    ];
+
+    let state = {
+      currentPage: 'dashboard',
+      agents: JSON.parse(JSON.stringify(INITIAL_AGENTS)),
+      jobs: JSON.parse(JSON.stringify(INITIAL_JOBS)),
+      activities: JSON.parse(JSON.stringify(INITIAL_ACTIVITIES)),
+      settings: {
+        companyName: 'ELVAN AI COMPANY',
+        largeTextMobile: false,
+        showDemoLabels: true,
+      },
+      historyFilterAgent: 'all',
+      historyFilterStatus: 'all',
+      historySearch: '',
+      selectedJobId: null,
+      directorLoading: false,
+      directorReply: null,
+      directorError: null,
+    };
+
+    try {
+      const saved = localStorage.getItem('elvan_ai_ui_state_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.settings) state.settings = { ...state.settings, ...parsed.settings };
+      }
+    } catch (_) {}
+
+    function saveSettings() {
+      try {
+        localStorage.setItem('elvan_ai_ui_state_v1', JSON.stringify({ settings: state.settings }));
+      } catch (_) {}
+    }
+
+    // =========================================================
+    // Helper Functions
+    // =========================================================
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(title, message, tone = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const borderClass = tone === 'warning'
+        ? 'border-amber-400/40 bg-navy/95'
+        : 'border-sky-400/40 bg-navy/95';
+      const iconName = tone === 'warning' ? 'info' : 'check-circle-2';
+      const iconColor = tone === 'warning' ? 'text-amber-400' : 'text-sky-400';
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto glass-card ${borderClass} rounded-2xl p-3.5 shadow-2xl flex items-start gap-3 transition-all duration-200`;
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" class="w-5 h-5 ${iconColor} shrink-0 mt-0.5"></i>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-bold text-white">${escapeHtml(title)}</p>
+          <p class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">${escapeHtml(message)}</p>
+        </div>
+      `;
+      container.appendChild(toast);
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 220);
+      }, 3600);
+    }
+
+    function getStatusBadge(statusText) {
+      const lower = statusText.toLowerCase();
+      if (lower.includes('aktif')) {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 whitespace-nowrap bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 pulse-dot"></span>${escapeHtml(statusText)}
+        </span>`;
+      }
+      if (lower.includes('selesai')) {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 whitespace-nowrap bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${escapeHtml(statusText)}
+        </span>`;
+      }
+      if (lower.includes('berjalan') || lower.includes('siaga')) {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 whitespace-nowrap bg-blue-500/15 text-blue-300 border border-blue-400/30">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>${escapeHtml(statusText)}
+        </span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 whitespace-nowrap bg-slate-500/20 text-slate-300 border border-slate-400/25">
+        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>${escapeHtml(statusText)}
+      </span>`;
+    }
+
+    function getJobCounts() {
+      const total = state.jobs.length;
+      const berjalan = state.jobs.filter(j => j.status.toLowerCase().includes('berjalan')).length;
+      const selesai = state.jobs.filter(j => j.status.toLowerCase().includes('selesai')).length;
+      const antrean = state.jobs.filter(j => j.status.toLowerCase().includes('antrean')).length;
+      return { total, berjalan, selesai, antrean };
+    }
+
+    function navigateTo(pageId) {
+      state.currentPage = pageId;
+      closeMobileDrawer();
+      renderNavigation();
+      renderCurrentPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================
+    // Navigation Rendering
+    // =========================================================
+
+    function renderNavigation() {
+      const desktopNav = document.getElementById('desktopNavList');
+      const mobileNav = document.getElementById('mobileNavList');
+
+      const buildNavHtml = () => MENU_ITEMS.map(item => {
+        const isActive = state.currentPage === item.id;
+        return `
+          <button
+            type="button"
+            data-nav-id="${item.id}"
+            class="nav-item-btn w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl border text-left text-sm font-medium transition-all ${
+              isActive
+                ? 'nav-active shadow-md shadow-blue-900/30'
+                : 'border-transparent text-slate-300 hover:bg-blue-500/10 hover:text-white'
+            }"
+          >
+            <span class="flex items-center gap-3 min-w-0">
+              <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 ${isActive ? 'text-sky-400' : 'text-slate-400'}"></i>
+              <span class="truncate">${escapeHtml(item.label)}</span>
+            </span>
+            ${item.badge ? `<span class="text-[10px] px-2 py-0.5 rounded-md bg-blue-500/15 text-sky-300 border border-blue-400/20 font-semibold">${escapeHtml(item.badge)}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      if (desktopNav) desktopNav.innerHTML = buildNavHtml();
+      if (mobileNav) mobileNav.innerHTML = buildNavHtml();
+
+      document.querySelectorAll('.nav-item-btn').forEach(btn => {
+        btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-nav-id')));
+      });
+
+      document.querySelectorAll('.quick-nav-btn').forEach(btn => {
+        const target = btn.getAttribute('data-quick-nav');
+        const active = state.currentPage === target;
+        btn.className = `quick-nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-medium transition ${
+          active ? 'text-sky-400 bg-blue-500/15' : 'text-slate-400 hover:text-slate-200'
+        }`;
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    const mobileDrawer = document.getElementById('mobileDrawer');
+    const mobileDrawerOverlay = document.getElementById('mobileDrawerOverlay');
+    function openMobileDrawer() {
+      mobileDrawer.classList.remove('-translate-x-full');
+      mobileDrawerOverlay.classList.remove('hidden');
+    }
+    function closeMobileDrawer() {
+      mobileDrawer.classList.add('-translate-x-full');
+      mobileDrawerOverlay.classList.add('hidden');
+    }
+    document.getElementById('mobileMenuBtn').addEventListener('click', openMobileDrawer);
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeMobileDrawer);
+    mobileDrawerOverlay.addEventListener('click', closeMobileDrawer);
+
+    document.querySelectorAll('.quick-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-quick-nav')));
+    });
+
+    // =========================================================
+    // Page Renderers
+    // =========================================================
+
+    function renderCurrentPage() {
+      const container = document.getElementById('appContainer');
+      const textScaleClass = state.settings.largeTextMobile ? 'text-base' : '';
+      container.className = `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6 ${textScaleClass}`;
+
+      if (state.currentPage === 'dashboard') {
+        renderDashboard(container);
+      } else if (['director', 'researcher', 'business', 'creator', 'analyst'].includes(state.currentPage)) {
+        renderAgentPage(container, state.currentPage);
+      } else if (state.currentPage === 'riwayat') {
+        renderRiwayatPage(container);
+      } else if (state.currentPage === 'pengaturan') {
+        renderPengaturanPage(container);
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderDemoNoticeBanner() {
+      return `
+        <div class="rounded-2xl bg-gradient-to-r from-amber-500/10 via-blue-600/10 to-cyan-500/10 border border-amber-400/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-start sm:items-center gap-2.5">
+            <i data-lucide="flask-conical" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5 sm:mt-0"></i>
+            <p class="text-xs text-slate-200 leading-relaxed">
+              <span class="font-bold text-amber-300">Data Contoh (Demo) — Tahap 1:</span>
+              Fokus pada antarmuka & navigasi. Belum ada integrasi API berbayar atau pemrosesan AI otomatis.
+            </p>
+          </div>
+          <span class="self-start sm:self-auto shrink-0 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
+            Simulasi Antarmuka
+          </span>
+        </div>
+      `;
+    }
+
+    function renderDashboard(container) {
+      const counts = getJobCounts();
+
+      container.innerHTML = `
+        <!-- Brand Hero Header -->
+        <section class="glass-card rounded-2xl p-5 sm:p-6 relative overflow-hidden">
+          <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-blue-600/15 blur-2xl pointer-events-none"></div>
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br from-blue-500 via-blue-600 to-cyan-400 p-[1.5px] shadow-xl shadow-blue-600/30">
+                <div class="w-full h-full bg-obsidian rounded-[14px] flex items-center justify-center">
+                  <svg viewBox="0 0 32 32" class="w-8 h-8" fill="none" aria-hidden="true">
+                    <path d="M16 3L27 9.5V22.5L16 29L5 22.5V9.5L16 3Z" stroke="#38BDF8" stroke-width="2" />
+                    <path d="M11 12H21M11 16H19M11 20H21" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round" />
+                  </svg>
+                </div>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">${escapeHtml(state.settings.companyName)}</h2>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/20 text-sky-300 border border-sky-400/30">5 Agen (Demo)</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">Pusat kendali perusahaan Multi-Agent AI untuk koordinasi riset, bisnis, konten, dan analisis data.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 self-start md:self-auto">
+              <button type="button" id="dashGoHistoryBtn" class="px-3.5 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/35 border border-blue-400/30 text-sky-300 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="history" class="w-4 h-4"></i>
+                Lihat Riwayat
+              </button>
+            </div>
+          </div>
+        </section>
+
+        ${renderDemoNoticeBanner()}
+
+        <!-- Jumlah Pekerjaan (KPI Cards) -->
+        <section aria-labelledby="kpiHeading">
+          <div class="flex items-center justify-between mb-3">
+            <h3 id="kpiHeading" class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+              <i data-lucide="activity" class="w-4 h-4 text-sky-400"></i>
+              Jumlah Pekerjaan
+            </h3>
+            <span class="text-[11px] font-medium text-amber-300/90 bg-amber-500/10 border border-amber-400/20 px-2 py-0.5 rounded-md">Data Contoh</span>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="glass-card rounded-2xl p-4">
+              <p class="text-xs text-slate-400 font-medium">Total Pekerjaan</p>
+              <p class="text-2xl sm:text-3xl font-extrabold text-white mt-1">${counts.total}</p>
+              <p class="text-[11px] text-sky-400 mt-1">Tercatat di daftar contoh</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <p class="text-xs text-slate-400 font-medium">Sedang Berjalan</p>
+              <p class="text-2xl sm:text-3xl font-extrabold text-blue-400 mt-1">${counts.berjalan}</p>
+              <p class="text-[11px] text-slate-400 mt-1">Status simulasi</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <p class="text-xs text-slate-400 font-medium">Selesai</p>
+              <p class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">${counts.selesai}</p>
+              <p class="text-[11px] text-slate-400 mt-1">Tugas contoh selesai</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <p class="text-xs text-slate-400 font-medium">Antrean</p>
+              <p class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-1">${counts.antrean}</p>
+              <p class="text-[11px] text-slate-400 mt-1">Menunggu koneksi API</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Kolom Perintah kepada AI Director -->
+        <section class="glass-card rounded-2xl p-5 sm:p-6 border border-blue-500/30">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-blue-600/25 border border-sky-400/30 flex items-center justify-center text-sky-400">
+                <i data-lucide="terminal" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-white">Kolom Perintah untuk AI Director</h3>
+                <p class="text-xs text-slate-400">Terhubung ke backend <code class="text-sky-300">POST /api/director</code> (Google Gemini). Empat agen lainnya belum diaktifkan.</p>
+              </div>
+            </div>
+            <span class="self-start sm:self-auto text-[10px] font-semibold px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+              AI Director Aktif (Backend)
+            </span>
+          </div>
+
+          <form id="directorCommandForm" class="space-y-3">
+            <div>
+              <label for="directorCommandInput" class="sr-only">Perintah untuk AI Director</label>
+              <textarea
+                id="directorCommandInput"
+                rows="3"
+                placeholder="Contoh: Buatkan rencana riset tren topik teknologi minggu ini dan teruskan ke AI Creator..."
+                class="w-full rounded-xl bg-obsidian/90 border border-blue-500/30 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 text-sm text-white placeholder-slate-500 p-3.5 outline-none transition"
+              ></textarea>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="grid grid-cols-2 sm:flex sm:items-center gap-2.5">
+                <select id="commandTargetAgent" aria-label="Target Agen" class="rounded-xl bg-obsidian border border-blue-500/30 text-xs text-slate-200 px-3 py-2.5 outline-none focus:border-sky-400">
+                  <option value="director">Atur via AI Director</option>
+                  <option value="researcher">Teruskan ke AI Researcher</option>
+                  <option value="business">Teruskan ke AI Business</option>
+                  <option value="creator">Teruskan ke AI Creator</option>
+                  <option value="analyst">Teruskan ke AI Analyst</option>
+                </select>
+                <select id="commandPriority" aria-label="Prioritas" class="rounded-xl bg-obsidian border border-blue-500/30 text-xs text-slate-200 px-3 py-2.5 outline-none focus:border-sky-400">
+                  <option value="Tinggi">Prioritas: Tinggi</option>
+                  <option value="Sedang" selected>Prioritas: Sedang</option>
+                  <option value="Rendah">Prioritas: Rendah</option>
+                </select>
+              </div>
+              <button
+                id="directorSubmitBtn"
+                type="submit"
+                ${state.directorLoading ? 'disabled' : ''}
+                class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 disabled:opacity-60 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/25 active:scale-[0.99] transition flex items-center justify-center gap-2"
+              >
+                <i data-lucide="${state.directorLoading ? 'loader-2' : 'send'}" class="w-4 h-4 ${state.directorLoading ? 'animate-spin' : ''}"></i>
+                ${state.directorLoading ? 'Memproses AI Director...' : 'Kirim ke AI Director'}
+              </button>
+            </div>
+          </form>
+
+          ${state.directorError ? `
+            <div class="mt-4 rounded-xl bg-rose-500/10 border border-rose-400/30 p-4 text-xs sm:text-sm text-rose-200">
+              <p class="font-bold text-rose-300 flex items-center gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+                Koneksi AI Director Gagal
+              </p>
+              <p class="mt-1 leading-relaxed">${escapeHtml(state.directorError)}</p>
+            </div>
+          ` : ''}
+
+          ${state.directorReply ? `
+            <div class="mt-4 rounded-xl bg-obsidian/90 border border-cyan-400/30 p-4 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+                  <i data-lucide="crown" class="w-4 h-4"></i>
+                  Jawaban AI Director (${escapeHtml(state.directorReply.model || 'Gemini')})
+                </span>
+                <span class="text-[11px] text-slate-400">${escapeHtml(state.directorReply.time || '')}</span>
+              </div>
+              <div class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">${escapeHtml(state.directorReply.text)}</div>
+            </div>
+          ` : ''}
+        </section>
+
+        <!-- Lima Kartu Agen AI -->
+        <section>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+              <i data-lucide="cpu" class="w-4 h-4 text-sky-400"></i>
+              Lima Agen AI Perusahaan
+            </h3>
+            <span class="text-xs text-slate-400">Ketuk kartu untuk membuka halaman agen</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${state.agents.map(agent => {
+              const agentJobsCount = state.jobs.filter(j => j.agentId === agent.id).length;
+              return `
+                <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all">
+                  <div>
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-xl bg-blue-600/20 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0">
+                          <i data-lucide="${agent.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                          <h4 class="text-base font-bold text-white truncate">${escapeHtml(agent.name)}</h4>
+                          <p class="text-[11px] text-sky-400 font-medium truncate">${escapeHtml(agent.role)}</p>
+                        </div>
+                      </div>
+                      ${getStatusBadge(agent.status)}
+                    </div>
+                    <p class="mt-3.5 text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(agent.functionDesc)}</p>
+                  </div>
+                  <div class="pt-3 border-t border-blue-500/15 flex items-center justify-between gap-2">
+                    <span class="text-[11px] text-slate-400">Tugas contoh: <strong class="text-slate-200">${agentJobsCount}</strong></span>
+                    <button
+                      type="button"
+                      data-open-agent="${agent.id}"
+                      class="open-agent-btn px-3 py-1.5 rounded-lg bg-blue-500/15 hover:bg-blue-500/30 border border-blue-400/25 text-sky-300 text-xs font-semibold flex items-center gap-1 transition"
+                    >
+                      Buka Agen
+                      <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- Aktivitas Terbaru -->
+        <section class="glass-card rounded-2xl p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+              <i data-lucide="clock" class="w-4 h-4 text-sky-400"></i>
+              Aktivitas Terbaru
+            </h3>
+            <span class="text-[11px] font-medium text-amber-300 bg-amber-500/10 border border-amber-400/20 px-2 py-0.5 rounded-md">Data Contoh</span>
+          </div>
+          <div class="divide-y divide-blue-500/15">
+            ${state.activities.slice(0, 6).map(act => `
+              <div class="py-3 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-sky-300">${escapeHtml(act.agentName)}</span>
+                    <span class="text-[11px] text-slate-500">• ${escapeHtml(act.time)}</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-200 mt-0.5">${escapeHtml(act.text)}</p>
+                </div>
+                <div class="shrink-0">
+                  ${getStatusBadge(act.status)}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+
+      document.getElementById('dashGoHistoryBtn').addEventListener('click', () => navigateTo('riwayat'));
+
+      document.querySelectorAll('.open-agent-btn').forEach(btn => {
+        btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-open-agent')));
+      });
+
+      document.getElementById('directorCommandForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (state.directorLoading) return;
+        const inputEl = document.getElementById('directorCommandInput');
+        const targetAgentId = document.getElementById('commandTargetAgent').value;
+        const priority = document.getElementById('commandPriority').value;
+        const text = inputEl.value.trim();
+
+        if (!text) {
+          showToast('Kolom Perintah Kosong', 'Silakan tulis perintah terlebih dahulu untuk AI Director.', 'warning');
+          inputEl.focus();
+          return;
+        }
+
+        state.directorLoading = true;
+        state.directorError = null;
+        renderCurrentPage();
+
+        try {
+          const res = await fetch('/api/director', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ command: text, priority, targetAgent: targetAgentId }),
+          });
+          const data = await res.json().catch(() => ({}));
+
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || `Server mengembalikan status ${res.status}. Pastikan backend Express berjalan dan GEMINI_API_KEY sudah diatur.`);
+          }
+
+          state.directorReply = {
+            text: data.reply,
+            model: data.model || 'gemini-2.5-flash',
+            time: 'Baru saja',
+          };
+
+          const newJob = {
+            id: 'JOB-' + String(state.jobs.length + 1).padStart(3, '0'),
+            title: text,
+            agentId: 'director',
+            agentName: 'AI Director',
+            priority,
+            status: 'Selesai (AI Director)',
+            timestamp: 'Baru saja',
+            note: data.reply,
+          };
+
+          state.jobs.unshift(newJob);
+          state.activities.unshift({
+            id: 'ACT-' + Date.now(),
+            agentId: 'director',
+            agentName: 'AI Director',
+            text: `Menjawab perintah nyata via Gemini: "${text}"`,
+            time: 'Baru saja',
+            status: 'Selesai (AI Director)',
+          });
+
+          showToast('AI Director Merespons', 'Jawaban nyata dari Google Gemini berhasil diterima.');
+        } catch (err) {
+          state.directorError = err && err.message
+            ? err.message
+            : 'Tidak dapat menghubungi endpoint /api/director. Pastikan server Node.js Express sedang berjalan.';
+          showToast('Gagal Menghubungi AI Director', state.directorError, 'warning');
+        } finally {
+          state.directorLoading = false;
+          renderCurrentPage();
+        }
+      });
+    }
+
+    function renderAgentPage(container, agentId) {
+      const agent = state.agents.find(a => a.id === agentId);
+      if (!agent) return;
+      const agentJobs = state.jobs.filter(j => j.agentId === agentId);
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between gap-3">
+          <button type="button" id="backToDashBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-navy border border-blue-500/25 text-xs font-semibold text-sky-300 hover:bg-blue-500/15 transition">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            Kembali ke Dashboard
+          </button>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/25">
+            Ruang Agen • Data Contoh
+          </span>
+        </div>
+
+        ${renderDemoNoticeBanner()}
+
+        <!-- Quick Agent Switcher (Android & Desktop 1-Tap Navigation) -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          ${state.agents.map(a => `
+            <button
+              type="button"
+              data-switch-agent="${a.id}"
+              class="switch-agent-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                a.id === agentId
+                  ? 'bg-blue-600/30 border-sky-400/50 text-white'
+                  : 'bg-navy/80 border-blue-500/20 text-slate-300 hover:border-sky-400/40 hover:text-white'
+              }"
+            >
+              <i data-lucide="${a.icon}" class="w-3.5 h-3.5 text-sky-400"></i>
+              ${escapeHtml(a.name)}
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- Agent Header -->
+        <section class="glass-card rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-blue-600/25 border border-sky-400/35 flex items-center justify-center text-sky-400 shrink-0">
+                <i data-lucide="${agent.icon}" class="w-7 h-7"></i>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-white">${escapeHtml(agent.name)}</h2>
+                  ${getStatusBadge(agent.status)}
+                </div>
+                <p class="text-xs font-semibold text-sky-400 mt-0.5">${escapeHtml(agent.role)}</p>
+                <p class="text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">${escapeHtml(agent.functionDesc)}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5 shrink-0">
+              <label for="agentStatusSelect" class="text-[11px] text-slate-400 font-medium">Ubah Status Tampilan (Demo):</label>
+              <select id="agentStatusSelect" class="rounded-xl bg-obsidian border border-blue-500/30 text-xs font-semibold text-white px-3.5 py-2.5 outline-none focus:border-sky-400">
+                <option value="Aktif (Demo)" ${agent.status === 'Aktif (Demo)' ? 'selected' : ''}>Aktif (Demo)</option>
+                <option value="Siaga (Demo)" ${agent.status === 'Siaga (Demo)' ? 'selected' : ''}>Siaga (Demo)</option>
+                <option value="Menunggu Tugas (Demo)" ${agent.status === 'Menunggu Tugas (Demo)' ? 'selected' : ''}>Menunggu Tugas (Demo)</option>
+                <option value="Dijeda (Demo)" ${agent.status === 'Dijeda (Demo)' ? 'selected' : ''}>Dijeda (Demo)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-5 border-t border-blue-500/20">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Cakupan Fungsi Agen</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${agent.capabilities.map(cap => `
+                <div class="rounded-xl bg-obsidian/70 border border-blue-500/15 p-3 flex items-start gap-2.5">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-sky-400 shrink-0 mt-0.5"></i>
+                  <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(cap)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick Add Demo Task for this Agent -->
+        <section class="glass-card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-white mb-1">Tambah Catatan Tugas (Simulasi UI)</h3>
+          <p class="text-xs text-slate-400 mb-3">Tambahkan contoh tugas khusus untuk ${escapeHtml(agent.name)} ke daftar riwayat.</p>
+          <form id="agentTaskForm" class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="agentTaskInput"
+              type="text"
+              placeholder="Tulis judul tugas contoh untuk ${escapeHtml(agent.name)}..."
+              class="flex-1 rounded-xl bg-obsidian border border-blue-500/30 focus:border-sky-400 text-sm text-white placeholder-slate-500 px-3.5 py-2.5 outline-none"
+            />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shrink-0">
+              + Tambah ke Antrean Demo
+            </button>
+          </form>
+        </section>
+
+        <!-- Agent Job Queue -->
+        <section class="glass-card rounded-2xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Daftar Tugas ${escapeHtml(agent.name)} (${agentJobs.length})</h3>
+            <span class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-400/20 px-2 py-0.5 rounded-md">Data Contoh</span>
+          </div>
+          ${agentJobs.length === 0 ? `
+            <div class="text-center py-8 text-sm text-slate-400">Belum ada tugas contoh untuk agen ini.</div>
+          ` : `
+            <div class="space-y-3">
+              ${agentJobs.map(job => `
+                <div class="rounded-xl bg-obsidian/75 border border-blue-500/20 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-[11px] font-mono text-sky-400">${escapeHtml(job.id)}</span>
+                      <span class="text-[11px] text-slate-400">• Prioritas ${escapeHtml(job.priority)}</span>
+                      <span class="text-[11px] text-slate-500">• ${escapeHtml(job.timestamp)}</span>
+                    </div>
+                    <p class="text-sm font-semibold text-white mt-1">${escapeHtml(job.title)}</p>
+                    <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(job.note)}</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${getStatusBadge(job.status)}
+                    <button type="button" data-job-id="${job.id}" class="view-job-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-medium transition">
+                      Detail
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </section>
+      `;
+
+      document.getElementById('backToDashBtn').addEventListener('click', () => navigateTo('dashboard'));
+      document.querySelectorAll('.switch-agent-btn').forEach(btn => {
+        btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-switch-agent')));
+      });
+
+      document.getElementById('agentStatusSelect').addEventListener('change', e => {
+        agent.status = e.target.value;
+        showToast('Status Tampilan Diperbarui', `${agent.name} sekarang berstatus ${agent.status}.`);
+        renderCurrentPage();
+      });
+
+      document.getElementById('agentTaskForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('agentTaskInput');
+        const val = input.value.trim();
+        if (!val) {
+          showToast('Judul Tugas Kosong', 'Masukkan judul tugas contoh terlebih dahulu.', 'warning');
+          return;
+        }
+        const newJob = {
+          id: 'JOB-' + String(state.jobs.length + 1).padStart(3, '0'),
+          title: val,
+          agentId: agent.id,
+          agentName: agent.name,
+          priority: 'Sedang',
+          status: 'Antrean (Contoh)',
+          timestamp: 'Baru saja',
+          note: `Ditambahkan langsung dari halaman ${agent.name} (Simulasi UI).`,
+        };
+        state.jobs.unshift(newJob);
+        state.activities.unshift({
+          id: 'ACT-' + Date.now(),
+          agentId: agent.id,
+          agentName: agent.name,
+          text: `Tugas contoh baru ditambahkan: "${val}"`,
+          time: 'Baru saja',
+          status: 'Antrean (Contoh)',
+        });
+        input.value = '';
+        showToast('Tugas Demo Ditambahkan', `Tugas dicatat untuk ${agent.name} (belum terhubung API).`);
+        renderCurrentPage();
+      });
+
+      bindJobDetailButtons();
+    }
+
+    function renderRiwayatPage(container) {
+      const filteredJobs = state.jobs.filter(job => {
+        const matchAgent = state.historyFilterAgent === 'all' || job.agentId === state.historyFilterAgent;
+        const matchStatus = state.historyFilterStatus === 'all' || job.status.toLowerCase().includes(state.historyFilterStatus);
+        const q = state.historySearch.trim().toLowerCase();
+        const matchSearch = !q || job.title.toLowerCase().includes(q) || job.id.toLowerCase().includes(q) || job.agentName.toLowerCase().includes(q);
+        return matchAgent && matchStatus && matchSearch;
+      });
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Riwayat Pekerjaan</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Daftar seluruh pekerjaan antar-agen AI (menggunakan data contoh untuk demonstrasi).</p>
+          </div>
+          <span class="self-start sm:self-auto text-[11px] font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
+            DATA CONTOH (${filteredJobs.length})
+          </span>
+        </div>
+
+        ${renderDemoNoticeBanner()}
+
+        <!-- Filter & Search Controls -->
+        <section class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                id="historySearchInput"
+                type="text"
+                value="${escapeHtml(state.historySearch)}"
+                placeholder="Cari ID atau judul pekerjaan..."
+                class="w-full rounded-xl bg-obsidian border border-blue-500/30 focus:border-sky-400 text-xs sm:text-sm text-white placeholder-slate-500 pl-10 pr-3.5 py-2.5 outline-none"
+              />
+            </div>
+            <select id="historyAgentFilter" aria-label="Filter Agen" class="rounded-xl bg-obsidian border border-blue-500/30 text-xs sm:text-sm text-slate-200 px-3.5 py-2.5 outline-none focus:border-sky-400">
+              <option value="all" ${state.historyFilterAgent === 'all' ? 'selected' : ''}>Semua Agen AI</option>
+              ${state.agents.map(a => `<option value="${a.id}" ${state.historyFilterAgent === a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+            </select>
+            <select id="historyStatusFilter" aria-label="Filter Status" class="rounded-xl bg-obsidian border border-blue-500/30 text-xs sm:text-sm text-slate-200 px-3.5 py-2.5 outline-none focus:border-sky-400">
+              <option value="all" ${state.historyFilterStatus === 'all' ? 'selected' : ''}>Semua Status</option>
+              <option value="antrean" ${state.historyFilterStatus === 'antrean' ? 'selected' : ''}>Antrean (Contoh)</option>
+              <option value="berjalan" ${state.historyFilterStatus === 'berjalan' ? 'selected' : ''}>Berjalan (Contoh)</option>
+              <option value="selesai" ${state.historyFilterStatus === 'selesai' ? 'selected' : ''}>Selesai (Contoh)</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Jobs List -->
+        <section class="space-y-3">
+          ${filteredJobs.length === 0 ? `
+            <div class="glass-card rounded-2xl p-8 text-center text-sm text-slate-400">
+              Tidak ada data pekerjaan contoh yang cocok dengan filter Anda.
+            </div>
+          ` : filteredJobs.map(job => `
+            <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-sky-400">${escapeHtml(job.id)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-400/20">${escapeHtml(job.agentName)}</span>
+                  <span class="text-[11px] text-slate-400">Prioritas: ${escapeHtml(job.priority)}</span>
+                  <span class="text-[11px] text-slate-500">• ${escapeHtml(job.timestamp)}</span>
+                </div>
+                <h3 class="text-sm sm:text-base font-bold text-white mt-1.5">${escapeHtml(job.title)}</h3>
+                <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(job.note)}</p>
+              </div>
+              <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-blue-500/15">
+                ${getStatusBadge(job.status)}
+                <button type="button" data-job-id="${job.id}" class="view-job-btn px-3 py-1.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/35 border border-blue-400/30 text-sky-300 text-xs font-semibold transition">
+                  Kelola
+                </button>
+              </div>
+            </article>
+          `).join('')}
+        </section>
+      `;
+
+      document.getElementById('historySearchInput').addEventListener('input', e => {
+        state.historySearch = e.target.value;
+        renderCurrentPage();
+      });
+      document.getElementById('historyAgentFilter').addEventListener('change', e => {
+        state.historyFilterAgent = e.target.value;
+        renderCurrentPage();
+      });
+      document.getElementById('historyStatusFilter').addEventListener('change', e => {
+        state.historyFilterStatus = e.target.value;
+        renderCurrentPage();
+      });
+
+      bindJobDetailButtons();
+    }
+
+    function renderPengaturanPage(container) {
+      container.innerHTML = `
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Pengaturan</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Konfigurasi tampilan antarmuka ELVAN AI COMPANY dan informasi status integrasi.</p>
+        </div>
+
+        <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div>
+            <h3 class="text-base font-bold text-white">Preferensi Tampilan</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Sesuaikan kenyamanan penggunaan di browser HP Android maupun desktop.</p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="companyNameInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Perusahaan</label>
+              <input
+                id="companyNameInput"
+                type="text"
+                value="${escapeHtml(state.settings.companyName)}"
+                class="w-full max-w-md rounded-xl bg-obsidian border border-blue-500/30 focus:border-sky-400 text-sm text-white px-3.5 py-2.5 outline-none"
+              />
+            </div>
+
+            <div class="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-obsidian/70 border border-blue-500/20 max-w-xl">
+              <div>
+                <p class="text-sm font-semibold text-white">Mode Teks Lebih Nyaman (Android)</p>
+                <p class="text-xs text-slate-400">Memperbesar skala teks dasar agar lebih mudah dibaca di layar ponsel.</p>
+              </div>
+              <button
+                type="button"
+                id="toggleLargeTextBtn"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
+                  state.settings.largeTextMobile
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-slate-800 text-slate-300 border border-slate-700'
+                }"
+              >
+                ${state.settings.largeTextMobile ? 'Aktif' : 'Nonaktif'}
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button type="button" id="saveSettingsBtn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold transition">
+              Simpan Pengaturan Tampilan
+            </button>
+          </div>
+        </section>
+
+        <!-- API Integration Status (Transparent Phase 1) -->
+        <section class="glass-card rounded-2xl p-5 sm:p-6 border border-amber-400/25 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="plug-zap" class="w-5 h-5 text-amber-400"></i>
+              <h3 class="text-base font-bold text-white">Status Integrasi Gemini API</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+              AI Director Siap (/api/director)
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <strong>AI Director</strong> terhubung secara aman melalui backend Node.js Express (<code class="text-sky-300">POST /api/director</code>) menggunakan environment variable <code class="text-sky-300">GEMINI_API_KEY</code> di server. Empat agen lainnya (AI Researcher, AI Business, AI Creator, dan AI Analyst) sengaja belum diaktifkan pada tahap ini.
+          </p>
+        </section>
+
+        <!-- Reset Demo Data -->
+        <section class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-sm font-bold text-white">Reset Data Contoh</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Kembalikan daftar pekerjaan, status agen, dan aktivitas ke kondisi awal demonstrasi.</p>
+          </div>
+          <button type="button" id="resetDemoBtn" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-300 text-xs font-bold transition shrink-0">
+            Reset ke Data Awal
+          </button>
+        </section>
+      `;
+
+      document.getElementById('toggleLargeTextBtn').addEventListener('click', () => {
+        state.settings.largeTextMobile = !state.settings.largeTextMobile;
+        saveSettings();
+        renderCurrentPage();
+      });
+
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        const nameVal = document.getElementById('companyNameInput').value.trim();
+        state.settings.companyName = nameVal || 'ELVAN AI COMPANY';
+        saveSettings();
+        showToast('Pengaturan Disimpan', 'Preferensi tampilan berhasil diperbarui.');
+        renderCurrentPage();
+      });
+
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        state.agents = JSON.parse(JSON.stringify(INITIAL_AGENTS));
+        state.jobs = JSON.parse(JSON.stringify(INITIAL_JOBS));
+        state.activities = JSON.parse(JSON.stringify(INITIAL_ACTIVITIES));
+        showToast('Data Contoh Direset', 'Semua daftar pekerjaan dan status agen kembali ke data awal.');
+        renderCurrentPage();
+      });
+    }
+
+    // =========================================================
+    // Job Detail Modal Logic
+    // =========================================================
+
+    const jobModal = document.getElementById('jobModal');
+    function openJobModal(jobId) {
+      const job = state.jobs.find(j => j.id === jobId);
+      if (!job) return;
+      state.selectedJobId = jobId;
+      document.getElementById('modalJobTitle').textContent = `${job.id} — ${job.title}`;
+      document.getElementById('modalJobBody').innerHTML = `
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-obsidian/80 border border-blue-500/20">
+            <p class="text-slate-400">Agen Penanggung Jawab</p>
+            <p class="font-bold text-sky-300 mt-1">${escapeHtml(job.agentName)}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-obsidian/80 border border-blue-500/20">
+            <p class="text-slate-400">Status Saat Ini</p>
+            <div class="mt-1">${getStatusBadge(job.status)}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-obsidian/80 border border-blue-500/20">
+            <p class="text-slate-400">Prioritas</p>
+            <p class="font-bold text-white mt-1">${escapeHtml(job.priority)}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-obsidian/80 border border-blue-500/20">
+            <p class="text-slate-400">Waktu Catat</p>
+            <p class="font-bold text-white mt-1">${escapeHtml(job.timestamp)}</p>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-obsidian/80 border border-blue-500/20">
+          <p class="text-xs text-slate-400 mb-1">Catatan Demonstrasi</p>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHtml(job.note)}</p>
+        </div>
+      `;
+      jobModal.classList.remove('hidden');
+      jobModal.classList.add('flex');
+    }
+
+    function closeJobModal() {
+      jobModal.classList.add('hidden');
+      jobModal.classList.remove('flex');
+      state.selectedJobId = null;
+    }
+
+    function bindJobDetailButtons() {
+      document.querySelectorAll('.view-job-btn').forEach(btn => {
+        btn.addEventListener('click', () => openJobModal(btn.getAttribute('data-job-id')));
+      });
+    }
+
+    document.getElementById('closeJobModalBtn').addEventListener('click', closeJobModal);
+    document.getElementById('modalCloseFooterBtn').addEventListener('click', closeJobModal);
+    jobModal.addEventListener('click', e => {
+      if (e.target === jobModal) closeJobModal();
+    });
+
+    document.getElementById('modalCycleStatusBtn').addEventListener('click', () => {
+      if (!state.selectedJobId) return;
+      const job = state.jobs.find(j => j.id === state.selectedJobId);
+      if (!job) return;
+      const order = ['Antrean (Contoh)', 'Berjalan (Contoh)', 'Selesai (Contoh)'];
+      const idx = order.indexOf(job.status);
+      job.status = order[(idx + 1) % order.length];
+      showToast('Status Contoh Diperbarui', `${job.id} diubah menjadi "${job.status}".`);
+      openJobModal(job.id);
+      renderCurrentPage();
+    });
+
+    // =========================================================
+    // Initialize App
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderNavigation();
+      renderCurrentPage();
+    });
+  </script>
+</body>
+</html>
